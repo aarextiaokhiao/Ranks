@@ -12,7 +12,14 @@ rankReqs=[
 	// Research: Ranks 7 - 10
 	{ num: 1e8, money: 1e4 },
 	{ money: 75e3, research: 15 },
-	{ num: 2e9, money: 2e5 },
+	{ num: 5e9, money: 5e5 },
+
+	// Growth: Ranks 11 - 15
+	{ num: 5e10, money: 5e6 },
+	{ num: 5e11, money: 5e7 },
+	{ num: 5e12, seedling: 10 },
+	{ num: 1e14, seedling: 30 },
+	{ num: 1e15, seedling: 80 },
 ]
 
 function gameInit() {
@@ -26,16 +33,17 @@ function gameInit() {
 
 		try {
 			gameTick(diff)
+			setDisplays()
 		} catch (e) {
 			console.error('A game error has been occurred.', e)
 		}
 	}, 1e3 / 20)
 
 	setInterval(() => {
-		updateElement("title", "Ranks - " + format(player.num))
+		setElementHTML("title", "Ranks - " + format(player.num))
 	}, 1000)
 
-	//setInterval(save, 30000)
+	if (!player.devMode) setInterval(save, 30000)
 }
 
 function gameTick(diff) {
@@ -43,9 +51,10 @@ function gameTick(diff) {
 	updateTemp()
 
 	// Gameplay
-	player.num+=diff*getNPS()
-	player.totalNum+=FUEL.calcRelativeTick(diff, 0)*getNPS()
+	player.num+=FUEL.calcRelativeTick(diff, 0) * getNPS(true)
+	player.totalNum+=FUEL.calcRelativeTick(diff, 0) * getNPS(true)
 	RESEARCH.tick(diff)
+	GROWTH.tick(diff)
 	rankUp()
 
 	FUEL.tick(diff)
@@ -53,86 +62,14 @@ function gameTick(diff) {
 	player.timePlayed+=diff
 	player.rankTime+=diff
 	delete player.offline
-
-	// Displays
-	if (player.rank>4) {
-		showElement('tabmoneybutton','table-cell')
-	} else {
-		hideElement('tabmoneybutton')
-	}
-	if (player.rank>6) {
-		showElement('tabresearchbutton','table-cell')
-	} else {
-		hideElement('tabresearchbutton')
-	}
-	if (tab!=oldTab) {
-		showElement('tab'+tab,'block')
-		hideElement('tab'+oldTab)
-		oldTab=tab
-	}
-	if (tab=='main') {
-		hideElement('numberSmall')
-		updateElement('number',format(player.num))
-		for (var i = 0; i < 4; i++) {
-			if (player.rank >= [1, 2, 3, 8][i]) {
-				showElement('mult' + i)
-				updateElement('mult' + i, `
-					<h3>Increase multiplier</h3>
-					${format(temp.mults[i], 1, true)}x<br>
-					Cost: ${format(temp.costs.mults[i])}
-				`)
-			} else {
-				hideElement('mult' + i)
-			}
-		}
-
-		if (player.rank >= 4) {
-			showElement("sacsection")
-			updateElement('sacTime', `${formatTime(player.sacTime)} stored`)
-			updateElement('sacBtn', `
-				<h3>Sacrifice for +${formatTimeShort(getSacrificeGain())}</h3>
-				Cost: ${format(temp.costs.sac)}
-			`)
-			updateElement('sacBtn2', `Use +${formatTimeShort(getSacrificeGain())}`)
-		} else {
-			hideElement("sacsection")
-		}
-	} else {
-		showElement('numberSmall')
-		updateElement('numberSmall',format(player.num))
-	}
-	if (tab=='options') {
-		updateElement('notation','Notation:<br>'+notationArray[player.notation])
-	}
-	if (tab=='stats') {
-		updateElement('timePlayed','You have played for '+formatTime(player.timePlayed)+'.')
-		updateElement('totalNumber','You increased the number by '+format(player.totalNum)+' in total.')
-		updateElement('timeRank','You ranked up '+formatTime(player.rankTime)+' ago.')
-	}
-	if (tab=='money') {
-		updateElement('money', formatMoney(player.money))
-		updateElement('exchange1', format(1e4)+' -> 1 cent')
-		updateElement('exchange2', '1 cent -> '+format(1e4))
-		updateElement('moneyMult', `<b class='effect'>${format(temp.mults.money, 1, true)}x</b> Number production`)
-		for (var i = 0; i < 3; i++) {
-			updateElement('fuelMode', `Toggle: ` + ["Paused", "Online", "On"][player.fuels.on])
-			updateElement('gen' + i,`
-				<h3>+.5x Multiplier</h3>
-				${formatMoney(temp.costs.gens[i])}
-			`)
-		}
-		FUEL.html()
-	}
-	if (tab=='research') {
-		RESEARCH.html()
-	}
 }
 
-function getNPS(visual) {
+function getNPS(noFuel) {
 	let r = temp.mults.total * temp.mults.money
-	if (FUEL.isActivated(0)) r *= FUEL.boosts[0].mult
-	if (visual) r *= RESEARCH.boost(0)
+	r *= RESEARCH.boost(0)
+	r *= GROWTH.boost(0)
 
+	if (!noFuel && FUEL.isActivated(0)) r *= FUEL.factorEff(0)
 	return r
 }
 
@@ -140,7 +77,7 @@ function updateRankText() {
 	var value='Rank '+player.rank
 	var req = rankReqs[player.rank-1]
 	if (req !== undefined) {
-		value = value + ' | <b>Next</b>: '
+		value = value + ' - <b>Next</b>: '
 		nextRank = ''
 		for (var [id, amt] of Object.entries(req)) {
 			if (nextRank != '') nextRank += ', '
@@ -148,7 +85,18 @@ function updateRankText() {
 		}
 		value = value + nextRank
 	}
-	updateElement('rank',value)
+	setElementHTML('rank',value)
+
+	var rankTimes = ''
+	var lastData = [0, 0]
+	for (var [i, time] of Object.entries(player.rankTimes)) {
+		if (i - lastData[0] > 1) rankTimes += `<s>(${i - lastData[0] - 1} ranks omitted)</s><br>`
+		rankTimes += `<b>To Rank ${i}:</b> ` + formatTimeShort(time - lastData[1])
+		rankTimes += '<br>'
+
+		lastData = [i, time]
+	}
+	setElementHTML('rankTimes', rankTimes)
 }
 
 function rankUp() {
@@ -161,11 +109,8 @@ function rankUp() {
 
 	player.rank++
 	player.rankTime=0
+	player.rankTimes[player.rank] = player.timePlayed
 	updateRankText()
-}
-
-function updateValues() {
-	player.money = Math.round(player.money * 100) / 100
 }
 
 function buyUpgrade(type, tier) {
@@ -177,13 +122,12 @@ function buyUpgrade(type, tier) {
 
 	player[type][tier] += 1
 
-	updateValues()
 	updateCosts()
 }
 
-function getSacrificeGain() {
+function getSacrificeGain(noFuel) {
 	let r = 60 * RESEARCH.boost(1)
-	if (FUEL.isActivated(3)) r *= FUEL.boosts[3].mult
+	if (!noFuel && FUEL.isActivated(3)) r *= FUEL.factorEff(3)
 
 	return r
 }
@@ -198,19 +142,74 @@ function timewarp(id) {
 	let amt = getSacrificeGain()
 	if (player.sacTime < amt) return
 
-	player.num += amt*getNPS()
-	player.totalNum += amt*getNPS()
+	player.num += amt * getNPS()
+	player.totalNum += amt * getNPS()
 	player.sacTime -= amt
 }
 
-function exchange(id) {
-	switch (id) {
-		case 1: if (player.num>=1e4) {player.num-=1e4;player.money++} break
-		case 2: if (player.money>=0.01) {player.money--;player.num+=1e4} break
-		case 3: var gain=Math.floor(player.num/2e4);player.num-=gain*1e4;player.money+=gain; break
-		case 4: var gain=Math.floor(player.money/2);player.money-=gain;player.num+=gain*1e4; break
+let EXCHANGE = {
+	data: [
+		[
+			// 10,000 Number <-> 1 Money
+			[ "num", 1e4 ],
+			[ "money", 1 ],
+		], [
+			// Money <-> 1 Seedling
+			[ "money", 1e300 ],
+			[ "seedling", 1e300 ],
+		]
+	],
+	exchange(data) {
+		// Get variables.
+		let inputCost = data.data[0][1]
+		let inputCurr = CURRENCIES[data.data[0][0]]
+
+		// Fails if you don't have enough.
+		if (inputCurr.value < inputCost) return
+
+		// Calculate bulk.
+		let bulk = 1
+		if (data.percentage) bulk = Math.max(bulk, Math.floor(inputCurr.value / inputCost / 2))
+
+		// Exchange.
+		let outputCost = data.data[1][1]
+		let outputCurr = CURRENCIES[data.data[1][0]]
+		inputCurr.value -= inputCost * bulk
+		outputCurr.value += outputCost * bulk
+	},
+	quickExchange(type, id) {
+		let data = EXCHANGE.data[type]
+		if (id == 1 || id == 3) {
+			data = [data[1], data[0]]
+		}
+		EXCHANGE.exchange({
+			data,
+			percentage: id >= 2
+		})
+	},
+	setupHTML(i) {
+		let data = EXCHANGE.data[i]
+
+		setElementHTML("exchange_" + i, `
+			<div id='exchange_${i}_input'></div>
+			<div class='upgrades'>
+				<button id='exchange_${i}_0' onClick='EXCHANGE.quickExchange(${i}, 0)'></button>
+				<button id='exchange_${i}_1' onClick='EXCHANGE.quickExchange(${i}, 1)'></button>
+				<button class='bigButton' onClick='EXCHANGE.quickExchange(${i}, 2)'>50% of ${CURRENCIES[data[0][0]].title} ⭢ ${CURRENCIES[data[1][0]].title}</button>
+				<button class='bigButton' onClick='EXCHANGE.quickExchange(${i}, 3)'>50% of ${CURRENCIES[data[1][0]].title} ⭢ ${CURRENCIES[data[0][0]].title}</button>
+			</div>
+		`)
+	},
+	updateHTML(i) {
+		let data = EXCHANGE.data[i]
+		setElementHTML(`exchange_${i}_input`, CURRENCIES[data[0][0]].display(CURRENCIES[data[0][0]].value))
+
+		setElementHTML(`exchange_${i}_0`, CURRENCIES[data[0][0]].display(data[0][1]) + " ⭢ " + CURRENCIES[data[1][0]].display(data[1][1]))
+		setElementClass(`exchange_${i}_0`, { bigButton: true, locked: CURRENCIES[data[0][0]].value < data[0][1] })
+
+		setElementHTML(`exchange_${i}_1`, CURRENCIES[data[1][0]].display(data[1][1]) + " ⭢ " + CURRENCIES[data[0][0]].display(data[0][1]))
+		setElementClass(`exchange_${i}_1`, { bigButton: true, locked: CURRENCIES[data[1][0]].value < data[1][1] })
 	}
-	updateValues()
 }
 
 let CURRENCIES = {
@@ -221,6 +220,7 @@ let CURRENCIES = {
 		set value(x) {
 			player.num = x
 		},
+		title: "number",
 		display: (x) => format(x)
 	},
 	money: {
@@ -230,6 +230,7 @@ let CURRENCIES = {
 		set value(x) {
 			player.money = x
 		},
+		title: "money",
 		display: (x) => formatMoney(x)
 	},
 	research: {
@@ -239,7 +240,18 @@ let CURRENCIES = {
 		set value(x) {
 			player.research.amt = x
 		},
+		title: "research",
 		display: (x) => format(x, 0) + " research"
+	},
+	seedling: {
+		get value() {
+			return player.growth.seedling
+		},
+		set value(x) {
+			player.growth.seedling = x
+		},
+		title: "seedling",
+		display: (x) => "₴" + format(x)
 	}
 }
 
@@ -247,35 +259,41 @@ let FUEL = {
 	//Data
 	boosts: [
 		{
-			title: "3x Number",
+			title: "Number",
 			rank_req: 6,
 			mult: 3,
 			cost_amt: 500,
 			cost_res: "money"
 		}, {
-			title: "5x Research",
+			title: "Research",
 			rank_req: 8,
-			mult: 5,
+			mult: 3,
 			cost_amt: 2e7,
 			cost_res: "num"
 		}, {
-			title: "2x Research XP",
+			title: "Research XP",
 			rank_req: 9,
 			mult: 2,
 			cost_amt: 1e4,
 			cost_res: "money"
 		}, {
-			title: "1.5x Stored Time",
+			title: "Stored Time",
 			rank_req: 10,
 			mult: 1.5,
 			cost_amt: 1,
 			cost_res: "research"
+		}, {
+			title: "Growth",
+			rank_req: 12,
+			mult: 3,
+			cost_amt: 0.5,
+			cost_res: "seedling"
 		}
 	],
 
 	//Gameplay
 	calcRelativeTick(dt, i) {
-		if (FUEL.isActivated(i)) dt += Math.min(dt, player.fuels.time[i]) * (FUEL.boosts[i].mult - 1)
+		if (this.isActivated(i)) dt += Math.min(dt, player.fuels.time[i]) * (this.factorEff(i) - 1)
 		return dt
 	},
 	tick(dt) {
@@ -289,18 +307,18 @@ let FUEL = {
 		if (CURRENCIES[boost.cost_res].value < boost.cost_amt) return
 
 		CURRENCIES[boost.cost_res].value -= boost.cost_amt
-		player.fuels.time[i] = Math.min(player.fuels.time[i] + 60, this.fuelCap())
+		player.fuels.time[i] = Math.min(player.fuels.time[i] + 120, this.fuelCap())
 	},
 	isActivated(i) {
 		if (player.fuels.on == 0) return
 		if (player.fuels.on == 1 && player.offline) return
 		return player.fuels.time[i] > 0
 	},
+	factorEff(i) {
+		return FUEL.boosts[i].mult * temp.mults.fuel
+	},
 	fuelCap() {
-		let r = 300
-		r *= RESEARCH.boost(2)
-
-		return r
+		return 300 * RESEARCH.boost(2)
 	},
 
 	//HTML
@@ -308,37 +326,38 @@ let FUEL = {
 		let h = ``
 		for (var [i, boost] of Object.entries(this.boosts)) {
 			h += `<div class="fuel" id="fuel_${i}">
-				<h3>${boost.title}</h3>
+				<b class='effect' id="fuel_${i}_eff">???x</b> ${boost.title}
+				<hr>
 				<div id="fuel_${i}_amt"></div>
-				<button class='bigButton' id="fuel_${i}_btn" onclick="FUEL.fill(${i})">
-					<h3>Fill 1m</h3>
-					Cost: ???
-				</button>
+				<button class='bigButton' id="fuel_${i}_btn" onclick="FUEL.fill(${i})"></button>
 			</div>`
 		}
-		updateElement("fuel_boosts", h)		
+		setElementHTML("fuel_boosts", h)		
 	},
 	html() {
-		if (player.rank < 6) {
-			hideElement("fuel_div")
-			return
-		}
-		showElement("fuel_div")
+		setElementDisplay("fuel_div", player.rank >= 6)
+		if (player.rank < 6) return
 
 		let fuel_cap = this.fuelCap()
 		for (var [i, boost] of Object.entries(this.boosts)) {
+			setElementDisplay("fuel_" + i, player.rank >= boost.rank_req)
 			if (player.rank >= boost.rank_req) {
 				showElement("fuel_" + i)
-				updateElement("fuel_" + i + "_amt", `
+				setElementHTML("fuel_" + i + "_amt", `
 					<b>Fuel</b>: ${formatTimeShort(player.fuels.time[i])} / ${formatTimeShort(fuel_cap)}
 				`)
-				updateElement("fuel_" + i + "_btn", `
-					<h3>Fill 1m</h3>
+				setElementHTML("fuel_" + i + "_eff", format(this.factorEff(i)) + "x")
+				setElementHTML("fuel_" + i + "_btn", `
+					<h3>Fill 2m</h3>
 					Cost: ${CURRENCIES[boost.cost_res].display(boost.cost_amt)}
 				`)
-			} else {
-				hideElement("fuel_" + i)
+				setElementClass("fuel_" + i + "_btn", { bigButton: true, locked: CURRENCIES[boost.cost_res].value < boost.cost_amt })
 			}
 		}
+
+		setElementHTML("fuel_eff", `
+			<b class='effect'>${format(temp.mults.fuel)}x</b>
+			Efficiency Factor			
+		`)
 	},
 }

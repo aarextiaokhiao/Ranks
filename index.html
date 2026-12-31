@@ -15,14 +15,15 @@
     <meta property="og:description" content="Progress yourself to unlock new content! How far can you go?"/>
 
 	<script type="text/javascript" src="js/display.js"></script>
-	<script type="text/javascript" src="js/game.js"></script>
 	<script type="text/javascript" src="js/format.js"></script>
+	<script type="text/javascript" src="js/game.js"></script>
 	<script type="text/javascript" src="js/research.js"></script>
+	<script type="text/javascript" src="js/growth.js"></script>
 	<script type="text/javascript" src="js/saving.js"></script>
 	<script type="text/javascript" src="js/setup.js"></script>
 	<script type="text/javascript" src="js/temp.js"></script>
 </head>
-<body onload='setup()'>
+<body onload='setup()' style='overflow-x: hidden'>
     <input id="copy" style="position: absolute; top: 0; left: 0; user-select: all; visibility: hidden;">
 
 	<div id="bg"></div>
@@ -31,28 +32,44 @@
 		<div id='rank'></div>
 	</div>
 
-	<div class='upgrades' id='tabs' style='width:100%'>
-		<button class='wideButton' onclick='switchTab("main")'>
-			<img src="img/tabs/main.png">
-			Main
-		</button>
-		<button id='tabmoneybutton' class='wideButton' onclick='switchTab("money")' style='display:none'>
-			<img src="img/tabs/money.png">
-			Money
-		</button>
-		<button id='tabresearchbutton' class='wideButton' onclick='switchTab("research")' style='display:none'>
-			<img src="img/tabs/research.png">
-			Research
-		</button>
-		<button class='wideButton' onclick='switchTab("options")'>Options</button>
-		<button class='wideButton' onclick='switchTab("stats")'>Stats</button>
-		<button class='wideButton' onclick='switchTab("about")'>About</button>
+	<div id='tabs'>
+		<div class='upgrades' id="tabs_gameplay">
+			<button id='tab_btn_number' class='wideButton' onclick='switchTab("number")'>
+				<img src="img/tabs/number.png">
+				Number
+			</button>
+			<button id='tab_btn_money' class='wideButton' onclick='switchTab("money")' style='display:none'>
+				<img src="img/tabs/money.png">
+				Money
+			</button>
+			<button id='tab_btn_research' class='wideButton' onclick='switchTab("research")' style='display:none'>
+				<img src="img/tabs/research.png">
+				Research
+			</button>
+			<button id='tab_btn_growth' class='wideButton' onclick='switchTab("growth")' style='display:none'>
+				<img src="img/tabs/growth.png">
+				Growth
+			</button>
+		</div>
+		<div class='upgrades' id="tabs_menu" style='display: none'>
+			<button id='tab_btn_options' class='wideButton' onclick='switchTab("options")'>Options</button>
+			<button id='tab_btn_stats' class='wideButton' onclick='switchTab("stats")'>Stats</button>
+			<button id='tab_btn_about' class='wideButton' onclick='switchTab("about")'>About</button>
+		</div>
+		<div id="more_menus">
+			<button class='wideButton' onclick='switchMenu()'>≡</button><br>
+			<button class='wideButton' onclick="window.open('https://aarextiaokhiao.github.io/chat.html')">💬</button>
+		</div>
+		<hr>
 	</div>
+
 	<div style='width: 100%'>
-		<div id='tabmain'>
+		<div id='tab_number'>
 			<div id="number"></div>
 
-			<div style='position: absolute; width:100%; top: 60%'>
+			<div style='position: absolute; width: 100%; top: calc(50% + 96px)'>
+				<b id="nps"></b>
+
 				<!-- MULTIPLIERS -->
 				<div class='upgrades'>
 					<button id='mult0' class='bigButton' style='display:none' onclick='buyUpgrade("mults", 0)'></button>
@@ -63,7 +80,7 @@
 
 				<!-- SACRIFICE -->
 				<div id="sacsection" style='display:none'>
-					<br><br>
+					<br><hr><br>
 					<h3 id="sacTime"></h3>
 					<div class='upgrades'>
 						<button id="sacBtn" class='bigButton' onclick="sacrifice()"></button>
@@ -72,28 +89,30 @@
 				</div>
 			</div>
 		</div>
-		<div id='taboptions' style='display:none'>
+		<div id='tab_options' style='display:none'>
+			<h1>Options</h1>
 			<div class='upgrades'>
 				<button class='bigButton' onClick='save()'>Save</button>
 				<button class='bigButton' onClick='exportSave()'>Export</button>
 				<button class='bigButton' onClick='backupSave()'>Backup</button>
 				<button class='bigButton' onClick='importSave()'>Import</button>
 				<button class='bigButton' onClick='reset()'>Reset</button>
-				<button id='notation' class='bigButton' onClick='switchNotation()'></button>
 			</div>
 		</div>
-		<div id='tabstats' style='display:none'>
+		<div id='tab_stats' style='display:none'>
+			<h1>Statistics</h1>
 			<div id='timePlayed'></div>
 			<div id='totalNumber'></div>
 			<div id='timeRank'></div>
+
+			<br><hr><br>
+			<h2>Records</h2>
+			<div id='rankTimes'></div>
 		</div>
-		<div id='tabmoney' style='display:none'>
+		<div id='tab_money' style='display:none'>
 			<h1 id='money'></h1>
-			<div class='upgrades'>
-				<button id='exchange1' class='bigButton' onClick='exchange(1)'></button>
-				<button id='exchange2' class='bigButton' onClick='exchange(2)'></button>
-				<button class='bigButton' onClick='exchange(3)'>Exchange 50% of number to money</button>
-				<button class='bigButton' onClick='exchange(4)'>Exchange 50% of money to number</button>
+			<div id="exchange_0">
+				<!-- FILLER DIV. WILL BE FILLED WITH SETUP(). -->
 			</div>
 
 			<br>
@@ -105,32 +124,56 @@
 			</div>
 
 			<div id="fuel_div">
-				<br>
+				<br><hr><br>
 				<h2>Fuel</h2>
+
+				<b id='fuel_eff'></b><br>
+
 				<button class='bigButton' id="fuelMode" onClick='player.fuels.on = (player.fuels.on + 1) % 3'>Pause</button>
 				<div class='upgrades' id="fuel_boosts">
 					<!-- FILLER DIV. WILL BE FILLED WITH SETUP(). -->
 				</div>
 			</div>
 		</div>
-		<div id='tabresearch' style='display:none'>
+		<div id='tab_research' style='display:none'>
 			<h1 id='research'></h1>
 			<div id='research_next'></div>
 			<button class="bigButton" id='research_assort' onclick="player.research.mode = !player.research.mode">Assort 50%: ON</button>
 			<div class='upgrades' id='research_boosts'>
 				<!-- FILLER DIV. WILL BE FILLED WITH SETUP(). -->
 			</div>
-
-			<!--<div id="sacSection2">
-				<br><br>
-				<h3 id="sacTime2">3:00 stored</h3>
-				<button class='bigButton' onclick="timewarp()">Use +60s</button>
-			</div>-->
 		</div>
-		<div id='tababout' style='display:none'>
-			<h1>Ranks: v1.03</h1>
-			<h2>Research</h2>
-			Ranks is a game where you must rank up for content.
+		<div id='tab_growth' style='display: none'>
+			<!-- FIELD -->
+			<span style='width: 60%'>
+				<h1 id="growth_speed">1x Growth</h1>
+				<div class='upgrades'>
+					<button id="growth_slot_0" onclick="GROWTH.click_slot(0)"></button>
+					<button id="growth_slot_1" onclick="GROWTH.click_slot(1)"></button>
+					<button id="growth_slot_2" onclick="GROWTH.click_slot(2)"></button>
+					<button id="growth_slot_3" onclick="GROWTH.click_slot(3)"></button>
+				</div>
+			</span>
+
+			<!-- BOOSTS -->
+			<span style='width: 40%'>
+				<h1 id="seedling"></h1>
+				<div id="exchange_1">
+					<!-- FILLER DIV. WILL BE FILLED WITH SETUP(). -->
+				</div>
+				<br><hr><br>
+
+				<button id="growth_boost_0" onclick="GROWTH.boost_sel = 0" style='width: 100%'></button>
+				<button id="growth_boost_1" onclick="GROWTH.boost_sel = 1" style='width: 100%'></button>
+				<button id="growth_boost_2" onclick="GROWTH.boost_sel = 2" style='width: 100%'></button>
+				<button id="growth_boost_3" onclick="GROWTH.boost_sel = 3" style='width: 100%'></button>
+				<button id="growth_boost_4" onclick="GROWTH.boost_sel = 4" style='width: 100%'></button>
+			</span>
+		</div>
+		<div id='tab_about' style='display:none'>
+			<h1>Ranks: v1.04</h1>
+			<h2>"Multiplical Growth"</h2>
+			Ranks is an unique game where you must rank up for content.
 
 			<br><br>
 			<a href='changelog.html' target="_newtab">Change log</a> | <a href='help.html' target="_newtab">Help</a> | <a href="http://aarextiaokhiao.github.io/chat.html" target="_newtab">Discord</a> | <a href="http://aarextiaokhiao.github.io" target="_newtab">Home</a>

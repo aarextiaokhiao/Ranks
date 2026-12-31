@@ -10,7 +10,7 @@ body {
 	top: 0;
 	left: 0;
 	z-index: -1;
-	background: linear-gradient(#000, #070)
+	background: radial-gradient(#020, #000)
 }
 
 * {
@@ -22,8 +22,22 @@ body {
 	text-align: center
 }
 
+a {
+	color: #9bf;
+}
+
+hr {
+	height: 2px;
+	border-width: 0;
+	background: linear-gradient(90deg, transparent, #3b3, transparent)
+}
+
+s {
+	color: #373
+}
+
 #number {
-	position: fixed;
+	position: absolute;
 	top: 50%;
 	left: 50%;
 	transform: translate(-50%, -50%);
@@ -33,16 +47,18 @@ body {
 
 .effect {
 	font-weight: bold;
-	font-size: 24px
+	font-size: 20px;
+	color: white;
 }
 
 /* Tables */
 .upgrades {
 	display: flex;
     justify-content: center;
+	flex-flow: row wrap;
 }
 .upgrades * {
-	margin: 3px
+	margin: 3px;
 }
 
 /* Buttons */
@@ -50,7 +66,7 @@ button {
 	min-width: 36px;
 
 	background: linear-gradient(#070, #000);
-	border: 1px solid #0b0;
+	border: 1px solid #070;
 	border-radius: 6px;
 
 	color: #fff;
@@ -75,16 +91,50 @@ button:hover {
 	width: 160px
 }
 
+button.locked {
+	background: linear-gradient(#333, #000);
+	border: 1px solid #700;
+	color: #777;
+	cursor: not-allowed;
+}
+button.locked * {
+	color: #b77;
+}
+button.locked hr {
+	background: linear-gradient(90deg, transparent, #777, transparent)
+}
+button.bold {
+	border-color: #7f7;
+	background: linear-gradient(#0f0, black)
+}
+
 /* Tabs */
-#tabs > button {
+#tabs {
+	width: 100%;
+	position: relative
+}
+
+#tabs > #more_menus {
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	font-size: 24px;
+}
+
+#tabs > #more_menus > button {
+	width: 16px;
+}
+
+#tabs > .upgrades > button {
 	position: relative;
-	background: linear-gradient(#0f0, #070);
+	border-color: #7f7;
+	background: linear-gradient(#0f0, #050);
 	font-weight: bold;
 	font-size: 16px;
 	color: black
 }
 
-#tabs > button > img {
+#tabs > .upgrades > button > img {
 	position: absolute;
 	top: 0;
 	left: 3px;
@@ -95,7 +145,8 @@ button:hover {
 #bottom {
 	position: fixed;
 	width: 100%;
-	bottom: 0
+	bottom: 0;
+	z-index: 1
 }
 
 #numberSmall {
@@ -106,7 +157,14 @@ button:hover {
 
 /* Others */
 .fuel {
-	border: 1px solid #0f0;
+	background: #0703;
+	border: 1px solid #070;
+	border-radius: 6px;
 	width: 200px;
 	padding: 6px
+}
+
+.growth_btn {
+	width: 120px;
+	height: 120px;
 }

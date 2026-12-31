@@ -1,5 +1,5 @@
 function getStartingPlayer() {
-	return {
+	let new_player = {
 		rank: 1,
 
 		num: 0,
@@ -8,43 +8,52 @@ function getStartingPlayer() {
 
 		/* CASH */
 		money: 0,
-		gens: [0,0,0],
+		gens: [0, 0, 0],
 		fuels: {
-			//boosts: [0, 0, 0],
 			on: 2,
-			time: [0, 0, 0, 0]
+			time: []
 		},
 
 		/* RESEARCH */
 		research: {
-			amt: 1,
-			0: {
-				amt: 0,
-				xp: 0
-			},
-			1: {
-				amt: 0,
-				xp: 0
-			},
-			2: {
-				amt: 0,
-				xp: 0
-			}
+			amt: 1
 		},
 
-		/* OPTION */
-		notation: 0,
+		/* GROWTH */
+		growth: {
+			seedling: 0,
+			boost: [ 1, 1, 1, 1, 1, 1 ],
+			slots: [
+				{ boost: -1, xp: 0 },
+				{ boost: -1, xp: 0 },
+				{ boost: -1, xp: 0 },
+				{ boost: -1, xp: 0 }
+			],
+		},
 
 		/* STATS */
 		time: new Date().getTime(),
 		timePlayed: 0,
 		totalNum: 0,
 		rankTime: 0,
+		rankTimes: {},
 
 		/* VERSIONING */
-		version: 1.03,
+		version: 1.04,
 		build: 1
 	}
+
+	for (let i in FUEL.boosts) {
+		new_player.fuels.time.push(0)
+	}
+	for (let i in RESEARCH.boosts) {
+		new_player.research[i] = {
+			amt: 0,
+			xp: 0
+		}
+	}
+
+	return new_player
 }
 player = getStartingPlayer()
 
@@ -89,12 +98,16 @@ function load(savefile) {
 			delete savefile.genpower
 			delete savefile.fuelefficient
 		}
+		if (savefile.version < 1.04) {
+			delete savefile.notation
+		}
 
 		savefile = deepUndefinedAndDecimal(savefile, getStartingPlayer())
 		savefile.version = player.version
 		savefile.build = player.build
-		//savefile.offline = true
-		savefile.time = new Date().getTime()
+
+		if (!savefile.devMode) savefile.offline = true
+		else savefile.time = new Date().getTime()
 		
 		player=savefile
 		console.log('Game loaded!')
@@ -102,14 +115,13 @@ function load(savefile) {
 		console.log('Your save failed to load: '+e)
 	}
 	updateRankText()
-	updateValues()
 	updateCosts()
 }
 
 function exportSave() {
 	//Credit to MrRedShark77.
     let str = btoa(JSON.stringify(player))
-    let copyText = document.getElementById('copy')
+    let copyText = el('copy')
 
     copyText.value = str
     copyText.style.visibility = "visible"
@@ -145,7 +157,6 @@ function reset() {
 		localStorage.removeItem('saveRanks')
 
 		updateRankText()
-		updateValues()
 		tab='main'
 	}
 }

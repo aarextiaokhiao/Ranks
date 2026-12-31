@@ -1,24 +1,49 @@
 let RESEARCH = {
 	//Data
-	rps(visual) {
+	rps(noFuel) {
 		let r = 1 / 600
-		if (FUEL.isActivated(1) && visual) r *= FUEL.boosts[1].mult
+		r *= GROWTH.boost(1)
+		if (FUEL.isActivated(1) && !noFuel) r *= FUEL.factorEff(1)
 
 		return r
 	},
 	boosts: [
 		{
-			title: "More Number",
-			eff: xp => Math.cbrt(xp / 600 + 1),
+			title: "Number",
+			eff: xp => Math.cbrt(xp / 1200 + 1),
 			rank_req: 7,
 		}, {
-			title: "More Stored Time",
+			title: "Stored Time",
 			eff: xp => Math.log10(xp / 600 + 1) + 1,
 			rank_req: 7,
 		}, {
-			title: "More Fuel Cap",
-			eff: xp => Math.log10(xp / 600 + 1) / 2 + 1,
+			title: "Fuel Cap",
+			eff: xp => Math.log10(xp / 600 + 1) + 1,
 			rank_req: 9
+		}, {
+			title: "Upgrade Bonus",
+			eff: xp => (11 - 1 / (Math.log10(xp / 1e4 + 1) / 12 + 1)) / 10,
+			rank_req: 10
+		}, {
+			title: "Growth",
+			eff: xp => Math.log10(xp / 1e4 + 1) + 1,
+			rank_req: 11
+		}, {
+			title: "Seedling",
+			eff: xp => Math.pow(xp / 2e3 + 1, .2),
+			rank_req: 12
+		}, {
+			title: "Growth Effect",
+			eff: xp => Math.log10(xp / 1e5 + 1) / 2 + 1,
+			rank_req: 13
+		}, {
+			title: "Fuel Efficiency",
+			eff: xp => Math.sqrt(Math.log10(xp / 1e5 + 10)),
+			rank_req: 14
+		}, {
+			title: "Sunlight",
+			eff: xp => Math.log10(xp / 1e7 + 1) + 1,
+			rank_req: 15
 		}
 	],
 
@@ -45,8 +70,10 @@ let RESEARCH = {
 
 	tick(dt) {
 		if (player.rank < 7) return
-		player.research.amt += FUEL.calcRelativeTick(dt, 1) * this.rps()
+		player.research.amt += FUEL.calcRelativeTick(dt, 1) * this.rps(true)
 
+		dt = FUEL.calcRelativeTick(dt, 2)
+		dt *= GROWTH.boost(2)
 		for (let id in this.boosts) player.research[id].xp += player.research[id].amt * dt
 	},
 	temp() {
@@ -61,7 +88,7 @@ let RESEARCH = {
 		for (var [i, boost] of Object.entries(this.boosts)) {
 			h += `<div class="fuel" id="research_${i}">
 				<h2>${boost.title}</h2>
-				<b>Effect</b>:<span id="research_${i}_eff"></span>
+				<span class='effect' id="research_${i}_eff"></span>
 				<hr>
 
 				<button onclick="RESEARCH.assort(${i}, 'pos')">+</button>
@@ -70,28 +97,22 @@ let RESEARCH = {
 				<div id="research_${i}_xp"></div>
 			</div>`
 		}
-		updateElement("research_boosts", h)		
+		setElementHTML("research_boosts", h)		
 	},
 	html() {
-		updateElement("research", format(Math.floor(player.research.amt), 0) + " Research")
-		updateElement("research_next", "Next: " + formatTime((1 - player.research.amt % 1) / this.rps(true)))
+		setElementHTML("research", format(Math.floor(player.research.amt), 0) + " Research")
+		setElementHTML("research_next", "Next: " + formatTime((1 - player.research.amt % 1) / this.rps()))
 
 		for (var [i, boost] of Object.entries(this.boosts)) {
+			setElementDisplay("research_" + i, player.rank >= boost.rank_req)
 			if (player.rank >= boost.rank_req) {
-				showElement("research_" + i)
-				updateElement("research_" + i + "_eff", format(temp.research.eff[i]) + "x")
-				updateElement("research_" + i + "_assort", format(player.research[i].amt, 0) + " assorted")
-				updateElement("research_" + i + "_xp", `(XP: ${format(player.research[i].xp)})`)
-			} else {
-				hideElement("research_" + i)
+				setElementHTML("research_" + i + "_eff", format(temp.research.eff[i], i == 3 ? 3 : 2) + "x")
+				setElementHTML("research_" + i + "_assort", format(player.research[i].amt, 0) + " assorted")
+				setElementHTML("research_" + i + "_xp", `(XP: ${format(player.research[i].xp)})`)
 			}
 		}
 
-		if (player.rank >= 9) {
-			showElement("research_assort", "inline")
-			updateElement('research_assort', "Assort 50%: " + (player.research.mode ? "ON" : "OFF"))
-		} else {
-			hideElement("research_assort")
-		}
+		setElementDisplay("research_assort", player.rank >= 9, "inline")
+		if (player.rank >= 9) setElementHTML('research_assort', "Assort 50%: " + (player.research.mode ? "ON" : "OFF"))
 	},
 }

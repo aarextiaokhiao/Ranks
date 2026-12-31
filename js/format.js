@@ -1,4 +1,4 @@
-notationArray = ['Default', 'Scientific']
+let STANDARD_ABBS = ['','k','M','B','T','Qa','Qi','Sx','Sp','Oc','No','De']
 
 function format(num, decimalPoints = 2, precise) {
 	if (num < 0) return	"-" + format(-num, decimalPoints)
@@ -7,11 +7,13 @@ function format(num, decimalPoints = 2, precise) {
 	var exponent = Math.floor(Math.log10(Math.max(num, 1)))
 	if (exponent < 3) return num.toFixed(precise ? decimalPoints : Math.max(decimalPoints - exponent, 0))
 
+	decimalPoints = Math.max(decimalPoints, 2)
+
 	var mantissa = num / Math.pow(10, exponent)
-	if (exponent < 15) {
+	if (exponent < 36) {
 		var mod3 = exponent % 3
 		var mantissa = num / Math.pow(10, exponent - mod3)
-		return mantissa.toFixed(decimalPoints - mod3) + abbs[(exponent - mod3) / 3]
+		return mantissa.toFixed(decimalPoints - mod3) + STANDARD_ABBS[(exponent - mod3) / 3]
 	}
 
 	var mantissa = num / Math.pow(10, exponent)
@@ -50,9 +52,4 @@ function formatTimeShort(s) {
 
 	r = d + "d, " + r
 	return r
-}
-
-function switchNotation() {
-	player.notation=(player.notation+1)%notationArray.length
-	updateRankText()
 }
