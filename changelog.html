@@ -4,86 +4,114 @@
 
 	<link href='https://fonts.googleapis.com/css?family=Lexend' rel='stylesheet'>
 	<link rel="stylesheet" type="text/css" href="styles/styles.css">
+	<script type="text/javascript" src="js/display.js"></script>
 </head>
-<body>
+<body style='display: flex'>
 	<div id="bg"></div>
 
-	<div>
-	<h1>v1.04 - "Multiplical Growth"</h1>
-	<h2>(December 30th, 2026)</h2>
+	<span id="menu_left">
+		<button onclick="switchPage(0)">v1.041</button>
+		<button onclick="switchPage(1)">v1.04</button>
+		<button onclick="switchPage(2)">v1.03</button>
+		<button onclick="switchPage(3)">v1.02</button>
+		<button onclick="switchPage(4)">v1.01</button>
+		<button onclick="switchPage(5)">v1.0 (and prior)</button>
 
-	<b>Gameplay</b>:
-	<list>
-		<li>Added one gameplay feature: "Growth".</li>
-		<li>Added 5 new Ranks (11 - 15).</li>
-	</list>
-	
-	<br><br><b>Quality of Life</b>:
-	<list>
-		<li>Added "can't buy" class for buttons.</li>
-		<li>NPS is now displayed in "Number" tab.</li>
-	</list>
-	
-	<br><br><b>Balancing</b>:
-	<list>
-		<li>You can now gain 2x more Fuel Time.</li>
-		<li>Nerfed Research boost from Fuels.</li>
-		<li>Nerfed Number boost from Research.</li>
-		<li>Buffed Fuel Cap boost from Research.</li>
-		<li>Rank 10 requires 2x more Resources.</li>
-	</list>
-	
-	<br><br><b>Misc</b>:
-	<list>
-		<li>Added categories for Changelog.</li>
-		<li>Added time records for each rank up.</li>
-		<li>Added menu and chat buttons at top-left corner.</li>
-		<li>Added more abbreviations for large numbers.</li>
-		<li>Added headings for "Options" and "Stats" tabs.</li>
-		<li>Fixed some boosts from Fuel.</li>
-		<li>Fixed "Research XP" boost not working.</li>
-		<li>Fixed formatting bug for lower precisions.</li>
-		<li>Polished the style.</li>
-		<li>Removed "notation" option.</li>
-	</list>
-	<br><hr><br>
+		<a href='index.html'>Back</a>
+	</span>
+	<span id="menu_right">
+		<div id="page_0" style='display: block'>
+			<h1>v1.041 - "Year of Improvement"</h1>
+			<h2>(December 31st, 2026)</h2>
 
-	<h1>v1.03 - Research</h1>
-	<h2>(October 10th, 2026)</h2>
-	<list>
-		<li>Added 5 new Ranks (6 - 10).</li>
-		<li>Reworked Rank 6 (called Fuels).</li>
-		<li>Added a new major feature: Research.</li>
-		<li>Added Help (found in the About tab).</li>
-		<li>Reworked formatting for time and numbers.</li>
-	</list>
-	<br><hr><br>
+			<br><b>Quality of Life</b>:
+			<list>
+				<li>The title now shows the current rank.</li>
+				<li>Added notifications.</li>
+			</list>
 
-	<h1>v1.02 - Welcome back</h1>
-	<h2>(May 1st, 2026)</h2>
-	<list>
-		<li>Restyled the game.</li>
-		<li>Rebalanced a lot of content.</li>
-		<li>Added a mini-feature at Rank 4.</li>
-		<li>Disabled Rank 6+ features until <s>rebalanced</s> reworked.</li>
-	</list>
-	<br><hr><br>
+			<br><br><b>Misc</b>:
+			<list>
+				<li>Adjusted the design by a little bit.</li>
+				<li>Help and Changelog pages now have tabs.</li>
+				<li>Completed "Growth" section in Help.</li>
+			</list>
+		</div>
+		<div id="page_1">
+			<h1>v1.04 - "Multiplical Growth"</h1>
+			<h2>(December 30th, 2026)</h2>
 
-	<h1>v1.01 - Minor update</h1>
-	<h2>(February 15th, 2018)</h2>
-	<list>
-		<li>Made 'wasted fuel' stats to be hidden till you start wasting fuel</li>
-		<li>Added about tab</li>
-		<li>Added this changelog</li>
-		<li>Added discord server link</li>
-	</list>
-	<br><hr><br>
-
-	<h1>v1.0 and prior</h1>
-	<list>
-		<li>Added everything else. :)</li>
-	</list>
-	<br><hr><br>
-
-	<a href='index.html'>Back</a>
+			<br><b>Gameplay</b>:
+			<list>
+				<li>Added one gameplay feature: "Growth".</li>
+				<li>Added 5 new Ranks (11 - 15).</li>
+			</list>
+			
+			<br><br><b>Quality of Life</b>:
+			<list>
+				<li>Added "can't buy" class for buttons.</li>
+				<li>NPS is now displayed in "Number" tab.</li>
+			</list>
+			
+			<br><br><b>Balancing</b>:
+			<list>
+				<li>You can now gain 2x more Fuel Time.</li>
+				<li>Nerfed Research boost from Fuels.</li>
+				<li>Nerfed Number boost from Research.</li>
+				<li>Buffed Fuel Cap boost from Research.</li>
+				<li>Rank 10 requires 2x more Resources.</li>
+			</list>
+			
+			<br><br><b>Misc</b>:
+			<list>
+				<li>Added categories for Changelog.</li>
+				<li>Added time records for each rank up.</li>
+				<li>Added menu and chat buttons at top-left corner.</li>
+				<li>Added more abbreviations for large numbers.</li>
+				<li>Added headings for "Options" and "Stats" tabs.</li>
+				<li>Fixed some boosts from Fuel.</li>
+				<li>Fixed "Research XP" boost not working.</li>
+				<li>Fixed formatting bug for lower precisions.</li>
+				<li>Polished the style.</li>
+				<li>Removed "notation" option.</li>
+			</list>
+		</div>
+		<div id="page_2">
+			<h1>v1.03 - Research</h1>
+			<h2>(October 10th, 2026)</h2>
+			<list>
+				<li>Added 5 new Ranks (6 - 10).</li>
+				<li>Reworked Rank 6 (called Fuels).</li>
+				<li>Added a new major feature: Research.</li>
+				<li>Added Help (found in the About tab).</li>
+				<li>Reworked formatting for time and numbers.</li>
+			</list>
+		</div>
+		<div id="page_3">
+			<h1>v1.02 - Welcome back</h1>
+			<h2>(May 1st, 2026)</h2>
+			<list>
+				<li>Restyled the game.</li>
+				<li>Rebalanced a lot of content.</li>
+				<li>Added a mini-feature at Rank 4.</li>
+				<li>Disabled Rank 6+ features until <s>rebalanced</s> reworked.</li>
+			</list>
+		</div>
+		<div id="page_4">
+			<h1>v1.01 - Minor update</h1>
+			<h2>(February 15th, 2018)</h2>
+			<list>
+				<li>Made 'wasted fuel' stats to be hidden till you start wasting fuel</li>
+				<li>Added about tab</li>
+				<li>Added this changelog</li>
+				<li>Added discord server link</li>
+			</list>
+		</div>
+		<div id="page_5">
+			<h1>v1.0 and prior</h1>
+			<list>
+				<li>Added everything else. :)</li>
+			</list>
+		</div>
+	</div>
 </body>

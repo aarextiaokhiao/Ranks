@@ -1,6 +1,7 @@
 /* Body */
 body {
 	font-size: 16px;
+	padding: 8px
 }
 
 #bg {
@@ -34,21 +35,6 @@ hr {
 
 s {
 	color: #373
-}
-
-#number {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	font-size: 96px;
-	color: white;
-}
-
-.effect {
-	font-weight: bold;
-	font-size: 20px;
-	color: white;
 }
 
 /* Tables */
@@ -145,7 +131,7 @@ button.bold {
 #bottom {
 	position: fixed;
 	width: 100%;
-	bottom: 0;
+	bottom: 8px;
 	z-index: 1
 }
 
@@ -155,7 +141,22 @@ button.bold {
 	color: white
 }
 
-/* Others */
+/* Gameplay */
+#number {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	font-size: 96px;
+	color: white;
+}
+
+.effect {
+	font-weight: bold;
+	font-size: 20px;
+	color: white;
+}
+
 .fuel {
 	background: #0703;
 	border: 1px solid #070;
@@ -167,4 +168,37 @@ button.bold {
 .growth_btn {
 	width: 120px;
 	height: 120px;
+}
+
+/* Pages */
+#menu_left {
+	width: 180px;
+}
+
+#menu_left > button {
+	width: 180px;
+	height: 30px
+}
+
+#menu_right {
+	width: calc(100% - 180px);
+}
+
+#menu_right > div {
+	display: none
+}
+
+/* Notifications */
+#notify_box {
+	display: none;
+
+	position: fixed;
+	right: 8px;
+	bottom: 8px;
+
+	width: 240px;
+	background: linear-gradient(#070, #000);
+	border: 1px solid #070;
+	border-radius: 6px;
+	padding: 12px;
 }

@@ -113,3 +113,32 @@ function setDisplays() {
 		GROWTH.html()
 	}
 }
+
+/* PAGES */
+var page = 0
+function switchPage(i) {
+	hideElement('page_'+page)
+	showElement('page_'+i)
+	page = i
+}
+
+/* NOTIFICATIONS */
+var notifications = []
+function notify(msg) {
+	notifications.push(msg)
+
+	setElementHTML('notify_box', "<h2>" + msg + "</h2>"
+		+ "(click to close)")
+	showElement('notify_box')
+}
+
+function closeNotify() {
+	notifications.pop()
+
+	var msg = notifications[notifications.length - 1]
+	if (msg === undefined) hideElement("notify_box")
+	else {
+		setElementHTML('notify_box', "<h2>" + msg + "</h2>"
+		+ "(click to close)")
+	}
+}

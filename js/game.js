@@ -40,7 +40,7 @@ function gameInit() {
 	}, 1e3 / 20)
 
 	setInterval(() => {
-		setElementHTML("title", "Ranks - " + format(player.num))
+		setElementHTML("title", (notifications.length ? "(!) " : "") + "Rank " + player.rank + " - " + format(player.num))
 	}, 1000)
 
 	if (!player.devMode) setInterval(save, 30000)
@@ -110,6 +110,11 @@ function rankUp() {
 	player.rank++
 	player.rankTime=0
 	player.rankTimes[player.rank] = player.timePlayed
+
+	var featureUnlocks = { 5: "Cash", 7: "Research", 11: "Growth" }
+	if (featureUnlocks[player.rank]) notify(featureUnlocks[player.rank] + " is unlocked!")
+	else notify("Ranked up to " + player.rank + "!")
+	
 	updateRankText()
 }
 
@@ -300,7 +305,12 @@ let FUEL = {
 		if (player.rank < 6) return
 
 		let times = player.fuels.time
-		for (var i in times) if (this.isActivated(i)) times[i] = Math.max(times[i] - dt, 0)
+		for (var i in times) {
+			if (this.isActivated(i)) {
+				times[i] = Math.max(times[i] - dt, 0)
+				if (times[i] == 0) notify('[Fuels] ' + this.boosts[i].title + ' boost has run out!')
+			}
+		}
 	},
 	fill(i) {
 		let boost = FUEL.boosts[i]

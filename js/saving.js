@@ -39,7 +39,7 @@ function getStartingPlayer() {
 		rankTimes: {},
 
 		/* VERSIONING */
-		version: 1.04,
+		version: 1.041,
 		build: 1
 	}
 
@@ -102,12 +102,16 @@ function load(savefile) {
 			delete savefile.notation
 		}
 
+		if (player.version > savefile.version) notify("Updated to v" + player.version + "!")
+
 		savefile = deepUndefinedAndDecimal(savefile, getStartingPlayer())
 		savefile.version = player.version
 		savefile.build = player.build
 
 		if (!savefile.devMode) savefile.offline = true
 		else savefile.time = new Date().getTime()
+
+		if (savefile.offline) notify("Welcome back!<br>Away for: " + formatTime((player.time - savefile.time) / 1e3))
 		
 		player=savefile
 		console.log('Game loaded!')
