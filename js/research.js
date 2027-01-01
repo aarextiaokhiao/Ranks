@@ -14,11 +14,11 @@ let RESEARCH = {
 			rank_req: 7,
 		}, {
 			title: "Stored Time",
-			eff: xp => Math.log10(xp / 600 + 1) + 1,
+			eff: xp => Math.log10(xp / 3600 + 1) + 1,
 			rank_req: 7,
 		}, {
 			title: "Fuel Cap",
-			eff: xp => Math.log10(xp / 600 + 1) + 1,
+			eff: xp => Math.log10(xp / 600 + 1) / 1.5 + 1,
 			rank_req: 9
 		}, {
 			title: "Upgrade Bonus",
@@ -106,7 +106,7 @@ let RESEARCH = {
 		for (var [i, boost] of Object.entries(this.boosts)) {
 			setElementDisplay("research_" + i, player.rank >= boost.rank_req)
 			if (player.rank >= boost.rank_req) {
-				setElementHTML("research_" + i + "_eff", format(temp.research.eff[i], i == 3 ? 3 : 2) + "x")
+				setElementHTML("research_" + i + "_eff", format(temp.research.eff[i], i == 3 || i == 7 ? 3 : 2) + "x")
 				setElementHTML("research_" + i + "_assort", format(player.research[i].amt, 0) + " assorted")
 				setElementHTML("research_" + i + "_xp", `(XP: ${format(player.research[i].xp)})`)
 			}

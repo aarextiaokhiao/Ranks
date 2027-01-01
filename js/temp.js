@@ -10,11 +10,15 @@ let temp = {
 	research: {
 		lvl: [],
 		eff: []
-	}
+	},
+	growth: {
+		slot_eff: [1, 1, 1, 1],
+		on_harvest: [],
+	},
 }
 
 function updateCosts() {
-	var firstCosts = [10, 50, 500, 2e8]
+	var firstCosts = [10, 50, 500, 5e8]
 	for (var i = 0; i < 4; i++) {
 		temp.costs.mults[i] = firstCosts[i] * Math.pow(1.5, player.mults[i])
 	}
@@ -54,6 +58,7 @@ function updateMults() {
 
 function updateTemp() {
 	RESEARCH.temp()
+	GROWTH.temp()
 	updateMults()
 	updateCosts()
 }

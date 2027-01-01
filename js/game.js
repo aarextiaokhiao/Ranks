@@ -6,17 +6,17 @@ rankReqs=[
 	{ num: 5e4 },
 
 	// Cash: Ranks 5 - 6
-	{ num: 5e6, money: 500 },
-	{ num: 75e6, money: 7500 },
+	{ num: 2e6, money: 100 },
+	{ num: 5e7, money: 2500 },
 
 	// Research: Ranks 7 - 10
-	{ num: 1e8, money: 1e4 },
-	{ money: 75e3, research: 15 },
-	{ num: 5e9, money: 5e5 },
+	{ num: 2e8, money: 1e4 },
+	{ money: 15e3, research: 10 },
+	{ num: 5e9, money: 2e5 },
 
 	// Growth: Ranks 11 - 15
-	{ num: 5e10, money: 5e6 },
-	{ num: 5e11, money: 5e7 },
+	{ num: 5e10, money: 2e6 },
+	{ num: 5e11, money: 2e7 },
 	{ num: 5e12, seedling: 10 },
 	{ num: 1e14, seedling: 30 },
 	{ num: 1e15, seedling: 80 },
@@ -88,7 +88,7 @@ function updateRankText() {
 	setElementHTML('rank',value)
 
 	var rankTimes = ''
-	var lastData = [0, 0]
+	var lastData = [1, 0]
 	for (var [i, time] of Object.entries(player.rankTimes)) {
 		if (i - lastData[0] > 1) rankTimes += `<s>(${i - lastData[0] - 1} ranks omitted)</s><br>`
 		rankTimes += `<b>To Rank ${i}:</b> ` + formatTimeShort(time - lastData[1])
@@ -155,8 +155,8 @@ function timewarp(id) {
 let EXCHANGE = {
 	data: [
 		[
-			// 10,000 Number <-> 1 Money
-			[ "num", 1e4 ],
+			// 20,000 Number <-> 1 Money
+			[ "num", 2e4 ],
 			[ "money", 1 ],
 		], [
 			// Money <-> 1 Seedling
@@ -267,13 +267,13 @@ let FUEL = {
 			title: "Number",
 			rank_req: 6,
 			mult: 3,
-			cost_amt: 500,
+			cost_amt: 200,
 			cost_res: "money"
 		}, {
 			title: "Research",
 			rank_req: 8,
 			mult: 3,
-			cost_amt: 2e7,
+			cost_amt: 2e8,
 			cost_res: "num"
 		}, {
 			title: "Research XP",
@@ -319,6 +319,9 @@ let FUEL = {
 		CURRENCIES[boost.cost_res].value -= boost.cost_amt
 		player.fuels.time[i] = Math.min(player.fuels.time[i] + 120, this.fuelCap())
 	},
+	fillAll() {
+		for (var [i, j] of FUEL.boosts) if (j.rank_req >= player.rank) FUEL.fill(i)
+	},
 	isActivated(i) {
 		if (player.fuels.on == 0) return
 		if (player.fuels.on == 1 && player.offline) return
@@ -363,6 +366,9 @@ let FUEL = {
 				`)
 				setElementClass("fuel_" + i + "_btn", { bigButton: true, locked: CURRENCIES[boost.cost_res].value < boost.cost_amt })
 			}
+
+			setElementHTML('fuel_mode', `Toggle: ` + ["Paused", "Online", "On"][player.fuels.on])
+			setElementDisplay("fuel_fill", player.rank >= 11, "inline")
 		}
 
 		setElementHTML("fuel_eff", `

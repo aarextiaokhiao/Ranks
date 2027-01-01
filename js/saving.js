@@ -39,7 +39,7 @@ function getStartingPlayer() {
 		rankTimes: {},
 
 		/* VERSIONING */
-		version: 1.041,
+		version: 1.042,
 		build: 1
 	}
 
@@ -161,7 +161,6 @@ function reset() {
 		localStorage.removeItem('saveRanks')
 
 		updateRankText()
-		tab='main'
 	}
 }
 

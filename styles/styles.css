@@ -170,6 +170,19 @@ button.bold {
 	height: 120px;
 }
 
+.growth_btn.ready {
+	border-color: #fd7;
+	background: linear-gradient(#fb0, black)
+}
+
+.growth_btn.ready * {
+	color: white
+}
+
+.growth_btn.ready hr {
+	background: linear-gradient(90deg, transparent, #b93, transparent)
+}
+
 /* Pages */
 #menu_left {
 	width: 180px;

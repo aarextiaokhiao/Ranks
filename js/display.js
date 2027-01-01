@@ -60,7 +60,7 @@ function setDisplays() {
 		setElementHTML('nps', "+"+format(getNPS())+"/s")
 		setElementHTML('number',format(player.num))
 		for (var i = 0; i < 4; i++) {
-			let rank_req = player.rank >= [2, 3, 4, 8][i]
+			let rank_req = player.rank >= [2, 3, 4, 9][i]
 			setElementDisplay('mult' + i, rank_req)
 			if (rank_req) {
 				setElementHTML('mult' + i, `
@@ -96,7 +96,6 @@ function setDisplays() {
 		setElementHTML('money', formatMoney(player.money))
 		setElementHTML('moneyMult', `<b class='effect'>${format(temp.mults.money, 1, true)}x</b> Number production`)
 		for (var i = 0; i < 3; i++) {
-			setElementHTML('fuelMode', `Toggle: ` + ["Paused", "Online", "On"][player.fuels.on])
 			setElementHTML('gen' + i,`
 				<h3>+.5x Multiplier</h3>
 				Cost: ${formatMoney(temp.costs.gens[i])}
