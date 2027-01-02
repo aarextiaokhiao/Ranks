@@ -320,7 +320,7 @@ let FUEL = {
 		player.fuels.time[i] = Math.min(player.fuels.time[i] + 120, this.fuelCap())
 	},
 	fillAll() {
-		for (var [i, j] of FUEL.boosts) if (j.rank_req >= player.rank) FUEL.fill(i)
+		for (var [i, j] of Object.entries(FUEL.boosts)) if (player.rank >= j.rank_req) FUEL.fill(i)
 	},
 	isActivated(i) {
 		if (player.fuels.on == 0) return
